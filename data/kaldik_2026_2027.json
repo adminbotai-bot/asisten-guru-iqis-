@@ -1,0 +1,33 @@
+{
+  "tahun_pelajaran": "2026/2027",
+  "hari_sekolah": 5,
+  "berlaku_untuk": ["sdit1", "sdit2"],
+  "catatan": "Status: libur = tidak masuk (dihitung HL); tidak_efektif = masuk tapi tidak ada KBM (MPLS, ujian, pasca-SAS, kegiatan); kegiatan_efektif = ada kegiatan tapi KBM tetap dihitung. Sabtu & Ahad otomatis libur.",
+  "semester": {
+    "ganjil": {
+      "mulai": "2026-07-01",
+      "selesai": "2026-12-31",
+      "agenda": [
+        {"dari": "2026-07-01", "sampai": "2026-07-10", "status": "libur", "ket": "Libur akhir tahun pelajaran"},
+        {"dari": "2026-07-13", "sampai": "2026-07-17", "status": "tidak_efektif", "ket": "MPLS (hari pertama masuk 13 Juli)"},
+        {"dari": "2026-08-17", "sampai": "2026-08-17", "status": "libur", "ket": "Upacara HUT Kemerdekaan RI"},
+        {"dari": "2026-08-25", "sampai": "2026-08-25", "status": "libur", "ket": "Libur umum Maulid Nabi Muhammad SAW 1448 H"},
+        {"dari": "2026-08-29", "sampai": "2026-08-29", "status": "libur", "ket": "Libur yayasan"},
+        {"dari": "2026-09-21", "sampai": "2026-10-02", "status": "tidak_efektif", "ket": "Ujian STS Gasal"},
+        {"dari": "2026-10-13", "sampai": "2026-10-13", "status": "tidak_efektif", "ket": "Kegiatan sekolah (belum dikonfirmasi)"},
+        {"dari": "2026-10-28", "sampai": "2026-10-28", "status": "kegiatan_efektif", "ket": "Upacara Hari Sumpah Pemuda"},
+        {"dari": "2026-11-10", "sampai": "2026-11-10", "status": "kegiatan_efektif", "ket": "Upacara Hari Pahlawan"},
+        {"dari": "2026-11-23", "sampai": "2026-12-04", "status": "tidak_efektif", "ket": "Ujian SAS Gasal"},
+        {"dari": "2026-12-07", "sampai": "2026-12-17", "status": "tidak_efektif", "ket": "Pasca-SAS (pengolahan nilai/kegiatan)"},
+        {"dari": "2026-12-18", "sampai": "2026-12-18", "status": "tidak_efektif", "ket": "Penyerahan rapor semester gasal"},
+        {"dari": "2026-12-21", "sampai": "2026-12-31", "status": "libur", "ket": "Libur akhir semester gasal (termasuk cuti bersama 24 Des & Natal 25 Des)"}
+      ]
+    },
+    "genap": {
+      "mulai": "2027-01-01",
+      "selesai": "2027-06-30",
+      "agenda": [],
+      "belum_tersedia": true
+    }
+  }
+}

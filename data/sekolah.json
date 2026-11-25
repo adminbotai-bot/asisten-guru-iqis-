@@ -1,0 +1,25 @@
+{
+  "sdit1": {
+    "nama": "SDIT IBNUL QAYYIM MAKASSAR",
+    "alias": [
+      "SDIT 1",
+      "SDIT Ibnul Qayyim",
+      "IQIS",
+      "SD IQIS"
+    ],
+    "kepala_sekolah": "",
+    "kota": "Makassar",
+    "niy_kepala_sekolah": ""
+  },
+  "sdit2": {
+    "nama": "SDIT IBNUL QAYYIM 02 MAKASSAR",
+    "alias": [
+      "SDIT 02",
+      "SDIT 2",
+      "IQIS 02"
+    ],
+    "kepala_sekolah": "",
+    "kota": "Makassar",
+    "niy_kepala_sekolah": ""
+  }
+}

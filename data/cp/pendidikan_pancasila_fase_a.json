@@ -1,0 +1,24 @@
+{
+ "mapel": "Pendidikan Pancasila",
+ "fase": "A",
+ "sumber": "Dokumen ATP/Prosem SDIT Ibnul Qayyim Makassar 2026/2027",
+ "cp": "Pada akhir fase A, murid dapat mengidentifikasi dan menghargai identitas dirinya sesuai dengan jenis kelamin, hobi, bahasa, serta agama dan kepercayaan di lingkungan rumah dan sekolah; mengenal karakteristik lingkungan tempat tinggal dan sekolah sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia; mengenal bendera negara, lagu kebangsaan, simbol dan sila-sila Pancasila dalam lambang negara Garuda Pancasila; mematuhi aturan di lingkungan keluarga dan menceritakannya; mengenal para perumus Pancasila dan menerapkan nilai-nilai Pancasila; dan mempraktikkan sikap dan perilaku menjaga lingkungan tempat tinggal dan sekolah.",
+ "elemen": [
+  {
+   "nama": "Pancasila",
+   "deskripsi": "Murid mampu mengenal bendera negara, lagu kebangsaan, simbol dan sila-sila Pancasila dalam lambang negara Garuda Pancasila, dan menerapkan nilai-nilai Pancasila di lingkungan keluarga; mengenal para perumus Pancasila."
+  },
+  {
+   "nama": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+   "deskripsi": "Murid mampu mengenal aturan di lingkungan keluarga; menceritakan contoh sikap mematuhi aturan di lingkungan keluarga; dan menunjukkan perilaku mematuhi aturan di lingkungan keluarga."
+  },
+  {
+   "nama": "Bhinneka Tunggal Ika",
+   "deskripsi": "Murid mampu mengidentifikasi dan menghargai identitas dirinya sesuai dengan jenis kelamin, hobi, bahasa, serta agama dan kepercayaan di lingkungan rumah dan sekolah."
+  },
+  {
+   "nama": "Negara Kesatuan Republik Indonesia",
+   "deskripsi": "Murid mampu mengenal karakteristik lingkungan tempat tinggal dan sekolah, sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia; mempraktikkan sikap dan perilaku menjaga lingkungan tempat tinggal dan sekolah; menceritakan bentuk kerja sama dalam keberagaman di lingkungan tempat tinggal dan sekolah."
+  }
+ ]
+}
