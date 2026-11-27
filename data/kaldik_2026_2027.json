@@ -1,33 +1,520 @@
 {
-  "tahun_pelajaran": "2026/2027",
-  "hari_sekolah": 5,
-  "berlaku_untuk": ["sdit1", "sdit2"],
-  "catatan": "Status: libur = tidak masuk (dihitung HL); tidak_efektif = masuk tapi tidak ada KBM (MPLS, ujian, pasca-SAS, kegiatan); kegiatan_efektif = ada kegiatan tapi KBM tetap dihitung. Sabtu & Ahad otomatis libur.",
-  "semester": {
-    "ganjil": {
-      "mulai": "2026-07-01",
-      "selesai": "2026-12-31",
-      "agenda": [
-        {"dari": "2026-07-01", "sampai": "2026-07-10", "status": "libur", "ket": "Libur akhir tahun pelajaran"},
-        {"dari": "2026-07-13", "sampai": "2026-07-17", "status": "tidak_efektif", "ket": "MPLS (hari pertama masuk 13 Juli)"},
-        {"dari": "2026-08-17", "sampai": "2026-08-17", "status": "libur", "ket": "Upacara HUT Kemerdekaan RI"},
-        {"dari": "2026-08-25", "sampai": "2026-08-25", "status": "libur", "ket": "Libur umum Maulid Nabi Muhammad SAW 1448 H"},
-        {"dari": "2026-08-29", "sampai": "2026-08-29", "status": "libur", "ket": "Libur yayasan"},
-        {"dari": "2026-09-21", "sampai": "2026-10-02", "status": "tidak_efektif", "ket": "Ujian STS Gasal"},
-        {"dari": "2026-10-13", "sampai": "2026-10-13", "status": "tidak_efektif", "ket": "Kegiatan sekolah (belum dikonfirmasi)"},
-        {"dari": "2026-10-28", "sampai": "2026-10-28", "status": "kegiatan_efektif", "ket": "Upacara Hari Sumpah Pemuda"},
-        {"dari": "2026-11-10", "sampai": "2026-11-10", "status": "kegiatan_efektif", "ket": "Upacara Hari Pahlawan"},
-        {"dari": "2026-11-23", "sampai": "2026-12-04", "status": "tidak_efektif", "ket": "Ujian SAS Gasal"},
-        {"dari": "2026-12-07", "sampai": "2026-12-17", "status": "tidak_efektif", "ket": "Pasca-SAS (pengolahan nilai/kegiatan)"},
-        {"dari": "2026-12-18", "sampai": "2026-12-18", "status": "tidak_efektif", "ket": "Penyerahan rapor semester gasal"},
-        {"dari": "2026-12-21", "sampai": "2026-12-31", "status": "libur", "ket": "Libur akhir semester gasal (termasuk cuti bersama 24 Des & Natal 25 Des)"}
-      ]
+ "tahun_pelajaran": "2026/2027",
+ "hari_sekolah": 5,
+ "berlaku_untuk": [
+  "sdit1",
+  "sdit2"
+ ],
+ "catatan": "status: libur (HL), tidak_efektif (masuk tanpa KBM, HBTE), kegiatan_efektif (KBM tetap). warna = warna sel kaldik. akhir_pekan=true: warna juga dipakai di Sabtu/Ahad. pengecualian: aturan khusus per sekolah. keterangan: daftar resmi kaldik, ditulis apa adanya di HE.",
+ "warna_default": {
+  "sabtu": "FFD966",
+  "ahad": "FF0000",
+  "libur": "FF0000",
+  "tidak_efektif": "D9D2E9",
+  "kegiatan_efektif": "F9BC05"
+ },
+ "semester": {
+  "ganjil": {
+   "mulai": "2026-07-01",
+   "selesai": "2026-12-31",
+   "agenda": [
+    {
+     "dari": "2026-07-01",
+     "sampai": "2026-07-10",
+     "status": "libur",
+     "ket": "Libur akhir tahun pelajaran",
+     "warna": "FF0000"
     },
-    "genap": {
-      "mulai": "2027-01-01",
-      "selesai": "2027-06-30",
-      "agenda": [],
-      "belum_tersedia": true
+    {
+     "dari": "2026-07-13",
+     "sampai": "2026-07-17",
+     "status": "tidak_efektif",
+     "ket": "MPLS (hari pertama masuk 13 Juli)",
+     "warna": "4CAF50"
+    },
+    {
+     "dari": "2026-07-20",
+     "sampai": "2026-07-20",
+     "status": "kegiatan_efektif",
+     "ket": "Kegiatan sekolah (KBM tetap)",
+     "warna": "B6D7A8"
+    },
+    {
+     "dari": "2026-08-17",
+     "sampai": "2026-08-17",
+     "status": "libur",
+     "ket": "Upacara HUT Kemerdekaan RI",
+     "warna": "EA9999"
+    },
+    {
+     "dari": "2026-08-20",
+     "sampai": "2026-08-20",
+     "status": "tidak_efektif",
+     "ket": "Kegiatan sekolah (KBM tidak efektif)",
+     "warna": "FFFF00"
+    },
+    {
+     "dari": "2026-08-24",
+     "sampai": "2026-08-24",
+     "status": "tidak_efektif",
+     "ket": "Kegiatan sekolah (KBM tidak efektif)",
+     "warna": "FFFF00"
+    },
+    {
+     "dari": "2026-08-25",
+     "sampai": "2026-08-25",
+     "status": "libur",
+     "ket": "Libur umum Maulid Nabi Muhammad SAW 1448 H",
+     "warna": "EA4335"
+    },
+    {
+     "dari": "2026-08-26",
+     "sampai": "2026-08-26",
+     "status": "tidak_efektif",
+     "ket": "Kegiatan sekolah (KBM tidak efektif)",
+     "warna": "FFFF00"
+    },
+    {
+     "dari": "2026-08-29",
+     "sampai": "2026-08-29",
+     "status": "libur",
+     "ket": "Libur yayasan",
+     "warna": "EA4335",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2026-09-11",
+     "sampai": "2026-09-11",
+     "status": "kegiatan_efektif",
+     "ket": "Kegiatan sekolah (KBM tetap)",
+     "warna": "EAD1DC"
+    },
+    {
+     "dari": "2026-09-21",
+     "sampai": "2026-10-02",
+     "status": "tidak_efektif",
+     "ket": "Ujian STS Gasal",
+     "warna": "A4C2F4"
+    },
+    {
+     "dari": "2026-09-26",
+     "sampai": "2026-09-26",
+     "status": "libur",
+     "ket": "Kegiatan Sabtu",
+     "warna": "EA4335",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2026-10-01",
+     "sampai": "2026-10-01",
+     "status": "tidak_efektif",
+     "ket": "Ujian STS Gasal (Hari Kesaktian Pancasila)",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2026-10-10",
+     "sampai": "2026-10-10",
+     "status": "libur",
+     "ket": "Kegiatan Sabtu",
+     "warna": "351C75",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2026-10-13",
+     "sampai": "2026-10-13",
+     "status": "tidak_efektif",
+     "ket": "Kegiatan sekolah (belum dikonfirmasi)",
+     "warna": "00FFFF"
+    },
+    {
+     "dari": "2026-10-28",
+     "sampai": "2026-10-28",
+     "status": "kegiatan_efektif",
+     "ket": "Upacara Hari Sumpah Pemuda",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2026-10-31",
+     "sampai": "2026-10-31",
+     "status": "libur",
+     "ket": "Kegiatan Sabtu",
+     "warna": "EA4335",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2026-11-10",
+     "sampai": "2026-11-10",
+     "status": "kegiatan_efektif",
+     "ket": "Upacara Hari Pahlawan",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2026-11-13",
+     "sampai": "2026-11-13",
+     "status": "kegiatan_efektif",
+     "ket": "Kegiatan sekolah (KBM tetap)",
+     "warna": "EAD1DC"
+    },
+    {
+     "dari": "2026-11-23",
+     "sampai": "2026-12-04",
+     "status": "tidak_efektif",
+     "ket": "Ujian SAS Gasal",
+     "warna": "E6B8AF"
+    },
+    {
+     "dari": "2026-11-28",
+     "sampai": "2026-11-28",
+     "status": "libur",
+     "ket": "Kegiatan Sabtu",
+     "warna": "3D78D9",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2026-12-07",
+     "sampai": "2026-12-09",
+     "status": "tidak_efektif",
+     "ket": "Pasca-SAS (kegiatan sekolah)",
+     "warna": "134F5C"
+    },
+    {
+     "dari": "2026-12-10",
+     "sampai": "2026-12-10",
+     "status": "tidak_efektif",
+     "ket": "Pasca-SAS (kegiatan sekolah)",
+     "warna": "A64D79"
+    },
+    {
+     "dari": "2026-12-14",
+     "sampai": "2026-12-18",
+     "status": "tidak_efektif",
+     "ket": "Pasca-SAS dan penyerahan rapor (18 Des)",
+     "warna": "FF00FF"
+    },
+    {
+     "dari": "2026-12-21",
+     "sampai": "2026-12-31",
+     "status": "libur",
+     "ket": "Libur akhir semester gasal (cuti bersama 24 Des, Natal 25 Des)",
+     "warna": "FF0000"
     }
+   ],
+   "pengecualian": {
+    "sdit2": [
+     {
+      "dari": "2026-10-13",
+      "sampai": "2026-10-13",
+      "status": "kegiatan_efektif",
+      "ket": "Kegiatan sekolah (KBM tetap di SDIT 02)",
+      "warna": "00FFFF"
+     }
+    ]
+   },
+   "keterangan": [
+    [
+     "13 Juli 2026",
+     "Hari Pertama Masuk Sekolah"
+    ],
+    [
+     "13–17 Juli 2026",
+     "Kegiatan MPLS"
+    ],
+    [
+     "17 Agustus 2026",
+     "Mengikuti Upacara HUT Kemerdekaan RI"
+    ],
+    [
+     "25 Agustus 2026",
+     "Libur Umum (Peringatan Maulid Nabi Muhammad SAW 1448 H)"
+    ],
+    [
+     "29 Agustus 2026",
+     "Libur Yayasan"
+    ],
+    [
+     "28 Oktober 2026",
+     "Mengikuti Upacara Peringatan Hari Sumpah Pemuda"
+    ],
+    null,
+    [
+     "21 September - 2 Oktober 2026",
+     "Ujian STS Gasal TP 2026/2027"
+    ],
+    [
+     "10 November 2026",
+     "Mengikuti Upacara Peringatan Hari Pahlawan"
+    ],
+    [
+     "23 November - 4 Desember 2026",
+     "Ujian SAS gasal TP 2026/2027"
+    ],
+    [
+     "18 Desember 2026",
+     "Penyerahan Buku Laporan Hasil Belajar Semester Gasal untuk 5 (lima) hari sekolah"
+    ],
+    [
+     "19 Desember 2026",
+     "Penyerahan Buku Laporan Hasil Belajar Semester Gasal untuk 6 (enam) hari sekolah"
+    ],
+    [
+     "21 Desember 2026 – 1 Januari 2027",
+     "Libur Akhir Semester Gasal untuk 5 (lima) hari sekolah"
+    ],
+    [
+     "21 Desember 2026 – 2 Januari 2027",
+     "Libur Akhir Semester Gasal untuk 6 (enam) hari sekolah"
+    ],
+    [
+     "24 Desember 2026",
+     "Cuti Bersama sebelum Hari Raya Natal"
+    ],
+    [
+     "25 Desember 2026",
+     "Libur Umum (Hari Raya Natal)"
+    ],
+    [
+     "1 Januari 2027",
+     "Libur Umum (Tahun Baru Masehi 2027)"
+    ],
+    [
+     "5 Januari 2027",
+     "Libur Umum (Isro’ Mi’raj 1448 H)"
+    ],
+    [
+     "6 Februari 2027",
+     "Libur Umum (Tahun Baru Imlek 2578)"
+    ],
+    [
+     "10 Februari 2027",
+     "Libur perkiraan awal Puasa Ramadhan 1448 H"
+    ]
+   ]
+  },
+  "genap": {
+   "mulai": "2027-01-01",
+   "selesai": "2027-06-30",
+   "agenda": [
+    {
+     "dari": "2027-01-01",
+     "sampai": "2027-01-01",
+     "status": "libur",
+     "ket": "Libur umum Tahun Baru Masehi 2027",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-01-05",
+     "sampai": "2027-01-05",
+     "status": "libur",
+     "ket": "Libur umum Isra Mi'raj 1448 H",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-02-06",
+     "sampai": "2027-02-06",
+     "status": "libur",
+     "ket": "Libur umum Tahun Baru Imlek 2578",
+     "warna": "FF0000",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2027-02-10",
+     "sampai": "2027-02-10",
+     "status": "libur",
+     "ket": "Libur perkiraan awal puasa Ramadhan 1448 H",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-03-08",
+     "sampai": "2027-03-08",
+     "status": "libur",
+     "ket": "Libur umum Hari Raya Nyepi",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-03-09",
+     "sampai": "2027-03-13",
+     "status": "libur",
+     "ket": "Libur Hari Raya Idul Fitri 1448 H (sebelum, hari raya, sesudah)",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-03-26",
+     "sampai": "2027-03-26",
+     "status": "libur",
+     "ket": "Libur umum Wafat Yesus Kristus",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-04-19",
+     "sampai": "2027-04-29",
+     "status": "kegiatan_efektif",
+     "ket": "Tes Kemampuan Akademik (TKA) kelas 6",
+     "warna": "D9D2E9"
+    },
+    {
+     "dari": "2027-04-21",
+     "sampai": "2027-04-21",
+     "status": "kegiatan_efektif",
+     "ket": "Upacara Hari Kartini",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2027-05-01",
+     "sampai": "2027-05-01",
+     "status": "libur",
+     "ket": "Libur umum Hari Buruh",
+     "warna": "FF0000",
+     "akhir_pekan": true
+    },
+    {
+     "dari": "2027-05-06",
+     "sampai": "2027-05-06",
+     "status": "libur",
+     "ket": "Libur umum Kenaikan Yesus Kristus",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-05-17",
+     "sampai": "2027-05-17",
+     "status": "libur",
+     "ket": "Libur umum Idul Adha 1448 H",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-05-20",
+     "sampai": "2027-05-20",
+     "status": "libur",
+     "ket": "Libur umum Hari Raya Waisak (upacara Harkitnas)",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-06-01",
+     "sampai": "2027-06-01",
+     "status": "libur",
+     "ket": "Libur umum Hari Lahir Pancasila",
+     "warna": "FF0000"
+    },
+    {
+     "dari": "2027-06-07",
+     "sampai": "2027-06-07",
+     "status": "kegiatan_efektif",
+     "ket": "Perkiraan pengumuman kelulusan",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2027-06-18",
+     "sampai": "2027-06-18",
+     "status": "tidak_efektif",
+     "ket": "Penyerahan rapor semester genap",
+     "warna": "FF00FF"
+    },
+    {
+     "dari": "2027-06-21",
+     "sampai": "2027-06-30",
+     "status": "libur",
+     "ket": "Libur akhir tahun ajaran 2026/2027",
+     "warna": "FF0000"
+    }
+   ],
+   "peringatan": "Tanggal STS Genap, PAT/Sumatif Akhir Tahun, dan kegiatan pasca-PAT belum ada di kaldik. Jumlah pertemuan genap bisa lebih banyak dari seharusnya; cek ke admin/kurikulum.",
+   "keterangan": [
+    [
+     "1 Januari 2027",
+     "Libur Umum (Tahun Baru Masehi 2027)"
+    ],
+    [
+     "5 Januari 2027",
+     "Libur Umum (Isro’ Mi’raj 1448 H)"
+    ],
+    [
+     "6 Februari 2027",
+     "Libur Umum (Tahun Baru Imlek 2578)"
+    ],
+    [
+     "10 Februari 2027",
+     "Libur perkiraan awal Puasa Ramadhan 1448 H"
+    ],
+    [
+     "8 Maret 2027",
+     "Libur Umum (Hari Raya Nyepi Tahun Baru Saka 1949)"
+    ],
+    [
+     "9 Maret 2027",
+     "Libur Umum (Sebelum Hari Raya Idul Fitri 1448 H)"
+    ],
+    [
+     "10–11 Maret 2027",
+     "Libur Umum (Hari Raya Idul Fitri 1448 H)"
+    ],
+    [
+     "12–13 Maret 2027",
+     "Libur Umum (Sesudah Hari Raya Idul Fitri 1448 H)"
+    ],
+    [
+     "26 Maret 2027",
+     "Libur Umum (Wafat Yesus Kristus – Hari Paskah)"
+    ],
+    [
+     "19–29 April 2027",
+     "Tes Kemampuan Akademik (TKA)"
+    ],
+    [
+     "21 April 2027",
+     "Mengikuti Upacara Hari Kartini"
+    ],
+    [
+     "1 Mei 2027",
+     "Libur Umum (Hari Buruh Internasional)"
+    ],
+    [
+     "2 Mei 2027",
+     "Mengikuti Upacara Peringatan Hari Pendidikan Nasional"
+    ],
+    [
+     "6 Mei 2027",
+     "Libur Umum (Hari Kenaikan Yesus Kristus)"
+    ],
+    [
+     "17 Mei 2027",
+     "Libur Umum (Hari Raya Idul Adha 1448 H)"
+    ],
+    [
+     "20 Mei 2027",
+     "Mengikuti Upacara Peringatan Hari Kebangkitan Nasional"
+    ],
+    [
+     "20 Mei 2027",
+     "Libur Umum (Hari Raya Waisak 2571 BE)"
+    ],
+    [
+     "1 Juni 2027",
+     "Mengikuti Upacara Peringatan Hari Lahir Pancasila"
+    ],
+    [
+     "1 Juni 2027",
+     "Libur Umum (Peringatan Hari Lahir Pancasila)"
+    ],
+    [
+     "6 Juni 2027",
+     "Libur Umum (Tahun Baru Islam 1449 H)"
+    ],
+    [
+     "7 Juni 2027",
+     "Perkiraan Pengumuman Kelulusan"
+    ],
+    [
+     "18 Juni 2027",
+     "Penyerahan Buku Laporan Hasil Belajar Semester Genap untuk 5 (lima) hari sekolah"
+    ],
+    [
+     "21 Juni – 10 Juli 2027",
+     "Libur Akhir Semester Genap/Libur Akhir Tahun Ajaran 2026/2027"
+    ],
+    [
+     "12 Juli 2027",
+     "Permulaan Tahun Ajaran 2027/2028"
+    ]
+   ]
   }
+ }
 }

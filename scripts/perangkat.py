@@ -68,6 +68,10 @@ SEM_LABEL = {"ganjil": "1 (Ganjil)", "genap": "2 (Genap)"}
 def bagi(bab_sem, he, cadangan):
     """Bagikan pertemuan efektif HE ke bab secara berurutan."""
     pert = he["pertemuan"] if he else []
+    pasca = []
+    if he and he.get("sas_mulai"):   # pertemuan setelah SAS dimulai tidak dipakai untuk materi baru
+        pasca = [m for m in pert if m["tanggal"] >= he["sas_mulai"]]
+        pert = [m for m in pert if m["tanggal"] < he["sas_mulai"]]
     n = len(pert) - cadangan
     if he and n < len(bab_sem):
         sys.exit(f"PERTEMUAN_KURANG: hanya {len(pert)} pertemuan untuk {len(bab_sem)} bab.")
@@ -102,7 +106,7 @@ def bagi(bab_sem, he, cadangan):
         hasil.append({**b, "pertemuan_list": mlist,
                       "jml_pertemuan": len(mlist) if he else None,
                       "jp": sum(m["jp"] for m in mlist) if he else None})
-    cad = pert[idx:] if he else []
+    cad = (pert[idx:] + pasca) if he else []
     return hasil, cad
 
 

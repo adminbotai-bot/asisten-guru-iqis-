@@ -9,6 +9,7 @@ Contoh:
 Mencetak ringkasan JSON ke stdout.
 """
 import argparse, json, os, sys, datetime as dt
+import openpyxl
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
@@ -40,18 +41,25 @@ def fmt_tgl(a, b):
     return f"{a.day} {BULAN_PANJANG[a.month]} – {b.day} {BULAN_PANJANG[b.month]} {b.year}"
 
 
-def muat_kaldik(path, semester):
+def muat_kaldik(path, semester, sid="sdit1"):
     data = json.load(open(path, encoding="utf-8"))
     sem = data["semester"].get(semester)
     if not sem or sem.get("belum_tersedia"):
         sys.exit(f"KALDIK_BELUM_ADA: kaldik semester {semester} belum dimasukkan ke skill.")
-    status = {}
-    for a in sem["agenda"]:
+    status, warna = {}, {}
+    agenda = list(sem["agenda"]) + list((sem.get("pengecualian") or {}).get(sid, []))
+    for a in agenda:
         d, end = tgl(a["dari"]), tgl(a["sampai"])
         while d <= end:
             if d.weekday() < 5:  # Sabtu/Ahad sudah otomatis libur
                 status[d] = (a["status"], a["ket"])
+                if a.get("warna"):
+                    warna[d] = a["warna"]
+            elif a.get("akhir_pekan") and a.get("warna"):
+                warna[d] = a["warna"]
             d += dt.timedelta(days=1)
+    sem["_warna"] = warna
+    sem["_warna_default"] = data.get("warna_default", {})
     return data, sem, status
 
 
@@ -253,6 +261,163 @@ def tulis_xlsx(out, sekolah, semester, tp, mapel, kelas, hari_mapel, guru, hasil
     wb.save(out)
 
 
+def warna_tanggal(d, status, sem):
+    w = sem["_warna"].get(d)
+    if w:
+        return w
+    kat, _ = kategori(d, status)
+    dfl = sem["_warna_default"]
+    if kat == "sabtu":
+        return dfl.get("sabtu", "FFD966")
+    if kat == "ahad":
+        return dfl.get("ahad", "FF0000")
+    if kat in ("libur", "tidak_efektif", "mpls", "ujian", "kegiatan_efektif"):
+        return dfl.get({"mpls": "tidak_efektif", "ujian": "tidak_efektif"}.get(kat, kat))
+    return None
+
+
+def gelap(hexw):
+    r, g, b = (int(hexw[i:i + 2], 16) for i in (0, 2, 4))
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 140
+
+
+SINGKAT_BULAN = {"sdit1": ["", "JAN", "FEB", "MRT", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"],
+                 "sdit2": ["", "JAN", "FEB", "MRT", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES"]}
+
+
+def tulis_xlsx_template(tpl, out, sid, sekolah, semester, tp, mapel, kelas, hasil, sem, status):
+    """HE = salinan kaldik sekolah + satu baris tanda pertemuan di bawah tiap bulan."""
+    from copy import copy as cp
+    import re as _re
+    wb = openpyxl.load_workbook(tpl)
+    ws = wb.active
+    ws.title = (_re.sub(r"[\\/*?:\[\]]", " ", f"HE {mapel} {kelas}").strip())[:31] or "HE"
+    maxc = max(ws.max_column, 48)
+    gaya = lambda r: {c: cp(ws.cell(r, c)._style) for c in range(1, maxc + 1)}
+    s_bulan, s_jml, s_ket, s_sem, s_th, s_item = (gaya(r) for r in (9, 10, 12, 13, 14, 15))
+    h_item = ws.row_dimensions[15].height or 24
+    ttd = {}
+    for row in ws.iter_rows(min_row=12, max_row=17, min_col=23):
+        for c in row:
+            if c.value is not None:
+                ttd[c.row - 13] = (c.column, cp(c._style), c.value)
+    for m in list(ws.merged_cells.ranges):
+        if m.min_row >= 9:
+            ws.unmerge_cells(str(m))
+    ws.delete_rows(9, ws.max_row)
+
+    def pakai(r, st, h=18):
+        for c, s_ in st.items():
+            ws.cell(r, c)._style = cp(s_)
+            ws.cell(r, c).value = None
+        rd = ws.row_dimensions[r]
+        rd.height, rd.hidden, rd.outlineLevel = h, False, 0
+
+    for r_ in range(9, 120):
+        rd = ws.row_dimensions[r_]
+        rd.hidden, rd.outlineLevel = False, 0
+
+    # header hari selalu mulai Senin; gaya tiap hari diambil dari template
+    gaya_hari = {}
+    for c in range(4, 41):
+        v = str(ws.cell(8, c).value or "").strip().lower()
+        if v and v not in gaya_hari:
+            gaya_hari[v] = cp(ws.cell(8, c)._style)
+    for i, c in enumerate(range(4, 41)):
+        nama = NAMA_HARI[i % 7]
+        ws.cell(8, c).value = " " + nama
+        if nama.lower() in gaya_hari:
+            ws.cell(8, c)._style = cp(gaya_hari[nama.lower()])
+    ws["B3"] = sekolah["nama"]
+    ws["B4"] = f"SEMESTER {semester.upper()}"
+    ws["B5"] = f"TAHUN PELAJARAN {tp.replace('/', '-')}"
+    label = "Gasal" if semester == "ganjil" else "Genap"
+    singkat = SINGKAT_BULAN.get(sid, SINGKAT_BULAN["sdit1"])
+    r = awal = 9
+    baris_tgl = []
+    for i, b in enumerate(hasil):
+        y, m = b["tahun"], b["bulan"]
+        pakai(r, s_bulan)
+        pakai(r + 1, s_bulan)
+        for rr_ in (r, r + 1):          # bersihkan warna bawaan template di sel tanggal
+            for col_ in range(4, 41):
+                c_ = ws.cell(rr_, col_)
+                c_.fill = PatternFill(fill_type=None)
+                f_ = cp(c_.font)
+                f_.color = None
+                f_.bold = False
+                c_.font = f_
+        if i == 0:
+            ws.cell(r, 2, y)
+        ws.cell(r, 3, singkat[m])
+        offset = dt.date(y, m, 1).weekday()
+        nomor = {h: n for h, n in b["pertemuan"]}
+        for h in b["hari"]:
+            col = 4 + offset + h.day - 1
+            w = warna_tanggal(h, status, sem)
+            for rr, val in ((r, h.day), (r + 1, nomor.get(h))):
+                c = ws.cell(rr, col, val)
+                if w:
+                    c.fill = PatternFill("solid", fgColor=w)
+                    if gelap(w):
+                        f = cp(c.font)
+                        f.color = "FFFFFF"
+                        c.font = f
+            if h in nomor:
+                f = cp(ws.cell(r + 1, col).font)
+                f.bold = True
+                ws.cell(r + 1, col).font = f
+        n = len(b["pertemuan"])
+        for k, v in enumerate([b["PK"], b["PE"], b["HK"], b["HL"], b["HK"] - b["HL"] - n]):
+            ws.cell(r, 41 + k, v)
+        ws.cell(r, 46, f"=AQ{r}-AR{r}-AS{r}")
+        baris_tgl.append(r)
+        r += 2
+    akhir = r - 1
+    ws.merge_cells(start_row=awal + 1, start_column=2, end_row=akhir, end_column=2)
+    ws.cell(awal + 1, 2, label)
+    ws.merge_cells(start_row=awal, start_column=47, end_row=akhir, end_column=47)
+    ws.cell(awal, 47, f"=SUM(AT{awal}:AT{akhir})")
+    pakai(r, s_jml)
+    ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=40)
+    for k, col in enumerate("AO AP AQ AR AS AT".split()):
+        c_ = ws.cell(r, 41 + k, f"=SUM({col}{awal}:{col}{akhir})")
+        f_ = cp(c_.font)
+        f_.sz = 7
+        c_.font = f_
+    # keterangan
+    rk = r + 2
+    pakai(rk, s_ket, 12.75)
+    ws.cell(rk, 2, "KETERANGAN:")
+    pakai(rk + 1, s_sem)
+    ws.merge_cells(start_row=rk + 1, start_column=2, end_row=rk + 1, end_column=22)
+    th = int(sem["mulai"][:4])
+    ws.cell(rk + 1, 2, f"SEMESTER {label.upper()} ({th})")
+    pakai(rk + 2, s_th)
+    ws.merge_cells(start_row=rk + 2, start_column=2, end_row=rk + 2, end_column=6)
+    ws.merge_cells(start_row=rk + 2, start_column=7, end_row=rk + 2, end_column=22)
+    ws.cell(rk + 2, 2, "TANGGAL")
+    ws.cell(rk + 2, 7, "KETERANGAN/AGENDA")
+    rr = rk + 3
+    for item in sem.get("keterangan") or [[fmt_tgl(tgl(a["dari"]), tgl(a["sampai"])), a["ket"]] for a in sem["agenda"]]:
+        if item is None:
+            ws.row_dimensions[rr].height = 24
+            rr += 1
+            continue
+        pakai(rr, s_item, h_item)
+        ws.merge_cells(start_row=rr, start_column=2, end_row=rr, end_column=6)
+        ws.merge_cells(start_row=rr, start_column=7, end_row=rr, end_column=22)
+        ws.cell(rr, 2, item[0])
+        ws.cell(rr, 7, item[1])
+        rr += 1
+    isi_ttd = {0: "Mengetahui,", 1: "Kepala Sekolah", 3: sekolah.get("kepala_sekolah") or "......................................",
+               4: f"NIY. {sekolah.get('niy_kepala_sekolah') or '...................................'}"}
+    for off, (col, st, _) in ttd.items():
+        c = ws.cell(rk + 1 + off, col, isi_ttd.get(off, ""))
+        c._style = cp(st)
+    wb.save(out)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--sekolah", default="sdit1", choices=["sdit1", "sdit2"])
@@ -261,7 +426,9 @@ def main():
     p.add_argument("--kelas", required=True)
     p.add_argument("--hari", required=True, help="mis. selasa atau selasa,kamis")
     p.add_argument("--guru", default="")
-    p.add_argument("--jp", default="2", help="JP per pertemuan: 2  atau  selasa=2,kamis=3")
+    p.add_argument("--jp", default=None, help="JP PER PERTEMUAN: 2  atau  selasa=2,kamis=3")
+    p.add_argument("--jp-minggu", type=int, default=None,
+                   help="total JP mapel per MINGGU (dari roster), untuk cek/mengisi JP per pertemuan")
     p.add_argument("--json", default="", help="simpan data pertemuan (untuk ATP/Prota/Prosem)")
     p.add_argument("--kaldik", default=os.path.join(BASE, "data", "kaldik_2026_2027.json"))
     p.add_argument("--out", required=True)
@@ -273,6 +440,13 @@ def main():
             sys.exit(f"Hari tidak dikenal: {h}. Pakai senin/selasa/rabu/kamis/jumat.")
         hari_mapel.add(HARI[h])
     jp_hari = {}
+    if a.jp is None:
+        if a.jp_minggu is None:
+            sys.exit("JP_BELUM_ADA: isi --jp (JP per pertemuan) atau --jp-minggu (total JP per minggu).")
+        if a.jp_minggu % len(hari_mapel):
+            sys.exit(f"JP_TIDAK_RATA: {a.jp_minggu} JP/minggu tidak bisa dibagi rata ke {len(hari_mapel)} pertemuan. "
+                     "Tanyakan JP tiap hari ke guru, lalu pakai --jp senin=..,rabu=..")
+        a.jp = str(a.jp_minggu // len(hari_mapel))
     for part in a.jp.lower().replace(" ", "").split(","):
         if not part:
             continue
@@ -286,15 +460,20 @@ def main():
                 jp_hari = {h: int(part) for h in hari_mapel}
         except ValueError:
             sys.exit(f"JP_SALAH: '{part}' bukan angka. Contoh: --jp 2  atau  --jp selasa=2,kamis=3")
-    for h in hari_mapel:
-        jp_hari.setdefault(h, 2)
+    kurang = [NAMA_HARI[h] for h in hari_mapel if h not in jp_hari]
+    if kurang:
+        sys.exit(f"JP_SALAH: JP untuk hari {', '.join(kurang)} belum diisi.")
+    if a.jp_minggu is not None and sum(jp_hari[h] for h in hari_mapel) != a.jp_minggu:
+        rinci = ", ".join(f"{NAMA_HARI[h]} {jp_hari[h]}" for h in sorted(hari_mapel))
+        sys.exit(f"JP_TIDAK_COCOK: JP per pertemuan ({rinci}) berjumlah {sum(jp_hari[h] for h in hari_mapel)} JP/minggu, "
+                 f"tapi roster menyebut {a.jp_minggu} JP/minggu. Konfirmasi ke guru.")
     sekolah = json.load(open(os.path.join(BASE, "data", "sekolah.json"), encoding="utf-8"))[a.sekolah]
     pv = os.path.join(BASE, "data", "sekolah_privat.json")
     if os.path.exists(pv):
         sekolah.update(json.load(open(pv, encoding="utf-8")).get(a.sekolah, {}))
     if not sekolah.get("kepala_sekolah"):
         sekolah["kepala_sekolah"] = "......................................"
-    data, sem, status = muat_kaldik(a.kaldik, a.semester)
+    data, sem, status = muat_kaldik(a.kaldik, a.semester, a.sekolah)
     hasil = hitung(sem, status, hari_mapel)
     for path in (a.out, a.json):
         if path and os.path.dirname(path):
@@ -304,8 +483,17 @@ def main():
             if kata in ag["ket"].upper():
                 return ag["dari"]
         return None
-    tulis_xlsx(a.out, sekolah, a.semester, data["tahun_pelajaran"], a.mapel, a.kelas,
-               hari_mapel, a.guru, hasil, sem, status)
+    tpl = os.path.join(BASE, "template", a.sekolah, "he.xlsx")
+    catatan = []
+    if not os.path.exists(tpl):
+        tpl = os.path.join(BASE, "template", "sdit1", "he.xlsx")
+        catatan.append(f"Template HE {a.sekolah} belum ada; memakai format SDIT 1.")
+    if os.path.exists(tpl):
+        tulis_xlsx_template(tpl, a.out, a.sekolah, sekolah, a.semester, data["tahun_pelajaran"],
+                            a.mapel, a.kelas, hasil, sem, status)
+    else:
+        tulis_xlsx(a.out, sekolah, a.semester, data["tahun_pelajaran"], a.mapel, a.kelas,
+                   hari_mapel, a.guru, hasil, sem, status)
 
     ringkas = {
         "file": a.out, "sekolah": sekolah["nama"], "mapel": a.mapel, "kelas": a.kelas,
@@ -323,6 +511,10 @@ def main():
             kat, ket = kategori(h, status)
             if h.weekday() in hari_mapel and kat not in ("efektif", "kegiatan_efektif"):
                 ringkas["tidak_dihitung"].append(f"{h.day} {BULAN_PANJANG[h.month]}: {ket}")
+    if sem.get("peringatan"):
+        catatan.append(sem["peringatan"])
+    ringkas["catatan"] = catatan
+    ringkas["jp_per_minggu"] = sum(jp_hari[h] for h in hari_mapel)
     ringkas["jp_per_hari"] = {NAMA_HARI[h]: jp_hari[h] for h in sorted(hari_mapel)}
     ringkas["total_jp"] = sum(jp_hari[h.weekday()] for b in hasil for h, _ in b["pertemuan"])
     if a.json:
