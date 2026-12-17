@@ -368,7 +368,7 @@ def tulis_xlsx_template(tpl, out, sid, sekolah, semester, tp, mapel, kelas, hasi
                 f.bold = True
                 ws.cell(r + 1, col).font = f
         n = len(b["pertemuan"])
-        for k, v in enumerate([b["PK"], b["PE"], b["HK"], b["HL"], b["HK"] - b["HL"] - n]):
+        for k, v in enumerate([b["PK"], b["PE"], b["HK"], b["HL"], b["HK"] - b["HL"] - b["HE_sekolah"]]):
             ws.cell(r, 41 + k, v)
         ws.cell(r, 46, f"=AQ{r}-AR{r}-AS{r}")
         baris_tgl.append(r)

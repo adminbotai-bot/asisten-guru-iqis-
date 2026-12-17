@@ -36,9 +36,9 @@ python3 scripts/hari_efektif.py --sekolah sdit1 --semester ganjil \
 
 ## Aturan hitung (sudah di script)
 - 5 hari sekolah. Sabtu, Ahad libur.
-- Tidak dihitung: libur umum/yayasan/semester, MPLS, STS, SAS, pasca-SAS, kegiatan yang meniadakan KBM.
+- Tidak dihitung: libur umum/yayasan/semester, MPLS, STS, SAS, pasca-SAS, outing, kegiatan yang meniadakan KBM.
 - Tetap dihitung: status `kegiatan_efektif` (upacara dsb).
-- Kolom: PK pekan kalender, PE pekan ada KBM, HK hari kalender, HL hari libur, HE jumlah pertemuan mapel, HBTE = HK - HL - HE (format sekolah).
+- Kolom: PK pekan kalender, PE pekan ada KBM, HK hari kalender, HL hari libur, HE hari efektif sekolah menurut kaldik (sama untuk semua mapel dan kelas), HBTE = HK - HL - HE (format sekolah). Jumlah pertemuan mapel terlihat dari nomor di bawah tanggal.
 
 ## Libur/kegiatan tambahan dari guru
 Salin `data/kaldik_2026_2027.json` ke direktori kerja, tambah agenda (status `libur`, `tidak_efektif`, atau `kegiatan_efektif`), jalankan dengan `--kaldik <salinan>`. Sebut di ringkasan bahwa hasil memakai tambahan guru. Data asli skill jangan diubah.

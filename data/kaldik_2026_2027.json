@@ -401,6 +401,13 @@
     },
     {
      "dari": "2027-04-21",
+     "sampai": "2027-04-21",
+     "status": "kegiatan_efektif",
+     "ket": "Upacara Hari Kartini",
+     "warna": "F9BC05"
+    },
+    {
+     "dari": "2027-04-22",
      "sampai": "2027-04-23",
      "status": "kegiatan_efektif",
      "ket": "Tes Kemampuan Akademik (TKA)"
@@ -418,6 +425,13 @@
      "status": "libur",
      "ket": "Libur umum Kenaikan Yesus Kristus",
      "warna": "FF0000"
+    },
+    {
+     "dari": "2027-05-10",
+     "sampai": "2027-05-14",
+     "status": "tidak_efektif",
+     "ket": "Kegiatan sekolah (KBM tidak efektif)",
+     "warna": "9900FF"
     },
     {
      "dari": "2027-05-17",
@@ -497,7 +511,7 @@
      "warna": "FF0000"
     }
    ],
-   "peringatan": "Nama kegiatan pada tanggal tidak efektif (15-17 Feb, 29 Mar-9 Apr, 10-14 Mei khusus SDIT 1, 31 Mei-17 Jun) belum tertulis di kaldik; cek nama agendanya ke kurikulum.",
+   "peringatan": "Nama kegiatan pada tanggal tidak efektif (15-17 Feb, 29 Mar-9 Apr, 10-14 Mei, 31 Mei-17 Jun) belum tertulis di kaldik; cek nama agendanya ke kurikulum.",
    "keterangan": [
     [
      "1 Januari 2027",
@@ -595,220 +609,7 @@
      "12 Juli 2027",
      "Permulaan Tahun Ajaran 2027/2028"
     ]
-   ],
-   "pengecualian": {
-    "sdit1": [
-     {
-      "dari": "2027-01-01",
-      "sampai": "2027-01-01",
-      "status": "libur",
-      "ket": "Libur umum Tahun Baru Masehi 2027",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-01-04",
-      "sampai": "2027-01-04",
-      "status": "libur",
-      "ket": "Libur (sesuai kaldik)",
-      "warna": "980000"
-     },
-     {
-      "dari": "2027-01-05",
-      "sampai": "2027-01-05",
-      "status": "libur",
-      "ket": "Libur umum Isra Mi'raj 1448 H",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-01-06",
-      "sampai": "2027-01-06",
-      "status": "kegiatan_efektif",
-      "ket": "Awal masuk semester genap",
-      "warna": "00FFFF"
-     },
-     {
-      "dari": "2027-02-08",
-      "sampai": "2027-02-12",
-      "status": "libur",
-      "ket": "Libur awal Ramadhan 1448 H",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-02-15",
-      "sampai": "2027-02-17",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "93C47D"
-     },
-     {
-      "dari": "2027-03-02",
-      "sampai": "2027-03-05",
-      "status": "libur",
-      "ket": "Libur (sesuai kaldik)",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-03-08",
-      "sampai": "2027-03-08",
-      "status": "libur",
-      "ket": "Libur umum Hari Raya Nyepi",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-03-09",
-      "sampai": "2027-03-12",
-      "status": "libur",
-      "ket": "Libur Hari Raya Idul Fitri 1448 H",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-03-15",
-      "sampai": "2027-03-16",
-      "status": "libur",
-      "ket": "Libur (sesuai kaldik)",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-03-17",
-      "sampai": "2027-03-17",
-      "status": "libur",
-      "ket": "Libur (sesuai kaldik)",
-      "warna": "EAD1DC"
-     },
-     {
-      "dari": "2027-03-26",
-      "sampai": "2027-03-26",
-      "status": "libur",
-      "ket": "Libur umum Wafat Yesus Kristus",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-03-29",
-      "sampai": "2027-04-02",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "6D9EEB"
-     },
-     {
-      "dari": "2027-04-05",
-      "sampai": "2027-04-09",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "6D9EEB"
-     },
-     {
-      "dari": "2027-04-19",
-      "sampai": "2027-04-20",
-      "status": "kegiatan_efektif",
-      "ket": "Tes Kemampuan Akademik (TKA)",
-      "warna": "B4A7D6"
-     },
-     {
-      "dari": "2027-04-21",
-      "sampai": "2027-04-23",
-      "status": "kegiatan_efektif",
-      "ket": "Tes Kemampuan Akademik (TKA)"
-     },
-     {
-      "dari": "2027-04-26",
-      "sampai": "2027-04-29",
-      "status": "kegiatan_efektif",
-      "ket": "Tes Kemampuan Akademik (TKA)",
-      "warna": "0B5394"
-     },
-     {
-      "dari": "2027-05-06",
-      "sampai": "2027-05-06",
-      "status": "libur",
-      "ket": "Libur umum Kenaikan Yesus Kristus",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-05-10",
-      "sampai": "2027-05-14",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "9900FF"
-     },
-     {
-      "dari": "2027-05-17",
-      "sampai": "2027-05-17",
-      "status": "libur",
-      "ket": "Libur umum Idul Adha 1448 H",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-05-18",
-      "sampai": "2027-05-19",
-      "status": "libur",
-      "ket": "Libur (sesuai kaldik)",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-05-20",
-      "sampai": "2027-05-20",
-      "status": "libur",
-      "ket": "Libur umum Hari Raya Waisak",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-05-31",
-      "sampai": "2027-05-31",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "00FF00"
-     },
-     {
-      "dari": "2027-06-01",
-      "sampai": "2027-06-01",
-      "status": "libur",
-      "ket": "Libur umum Hari Lahir Pancasila",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-06-02",
-      "sampai": "2027-06-04",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "00FF00"
-     },
-     {
-      "dari": "2027-06-07",
-      "sampai": "2027-06-11",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "00FF00"
-     },
-     {
-      "dari": "2027-06-14",
-      "sampai": "2027-06-17",
-      "status": "tidak_efektif",
-      "ket": "Kegiatan sekolah (KBM tidak efektif)",
-      "warna": "00FFFF"
-     },
-     {
-      "dari": "2027-06-18",
-      "sampai": "2027-06-18",
-      "status": "tidak_efektif",
-      "ket": "Penyerahan rapor semester genap",
-      "warna": "0000FF"
-     },
-     {
-      "dari": "2027-06-21",
-      "sampai": "2027-06-25",
-      "status": "libur",
-      "ket": "Libur akhir tahun ajaran 2026/2027",
-      "warna": "FF0000"
-     },
-     {
-      "dari": "2027-06-28",
-      "sampai": "2027-06-30",
-      "status": "libur",
-      "ket": "Libur akhir tahun ajaran 2026/2027",
-      "warna": "FF0000"
-     }
-    ]
-   }
+   ]
   }
  }
 }
