@@ -1,6 +1,6 @@
 # Modul pembagian JP + ATP, PROTA, PROSEM
 
-Syarat: json HE (`hari_efektif.py --json`) tiap semester yang ada.
+Syarat: file xlsx HE tiap semester yang ada (dari tahap HE di chat ini, atau lampiran guru). Field `he` di spec boleh berisi path .xlsx HE atau .json.
 
 ## 1. Bahan dari guru
 - Bab per semester: judul + subbab (A, B, C). Dari foto: tulis ulang hasil baca, minta guru konfirmasi dulu.
@@ -20,7 +20,7 @@ Syarat: json HE (`hari_efektif.py --json`) tiap semester yang ada.
   "tanggal_ttd": {"ganjil": "6 Juli 2026", "genap": "4 Januari 2027"},
   "cp": "Pada akhir fase A, murid …",
   "elemen": [{"nama": "Pancasila", "deskripsi": "Murid mampu …"}],
-  "he": {"ganjil": "he_PP_1A_ganjil.json", "genap": null},
+  "he": {"ganjil": "HE_PP_1A_Ganjil.xlsx", "genap": null},
   "cadangan": {"ganjil": 0, "genap": 0},
   "jp_sumatif": 2,
   "bab": [
@@ -42,7 +42,7 @@ Syarat: json HE (`hari_efektif.py --json`) tiap semester yang ada.
 ```
 python3 scripts/perangkat.py --spec spec.json --outdir hasil/
 ```
-Output: `ATP_….docx`, `PROTA_….docx`, `PROSEM_….xlsx` (hanya semester ber-HE), `pembagian_….json` (tanggal tiap bab, untuk RPM).
+Output: `ATP_….docx`, `PROTA_….docx`, `PROSEM_….xlsx` (hanya semester ber-HE), `pembagian_….json` (internal, untuk RPM di chat ini; jangan dikirim ke guru). PROSEM menyimpan data tersembunyi (kunci `pembagian`, `spec`, `he_ganjil`/`he_genap`), jadi di chat baru cukup file PROSEM.
 `PERTEMUAN_KURANG` = bab lebih banyak dari pertemuan efektif. Bilang ke guru; tawarkan gabung bab atau kurangi pertemuan terkunci.
 
 ## 4. Cara bagi (sudah di script; jelaskan bila ditanya)
@@ -52,4 +52,4 @@ Output: `ATP_….docx`, `PROTA_….docx`, `PROSEM_….xlsx` (hanya semester ber-
 - Prosem: pekan 1-5 tiap bulan dicentang sesuai tanggal pertemuan bab.
 
 ## 5. Serahkan
-Kirim 3 file + `pembagian_….json`. Tabel: bab, pertemuan, JP, rentang tanggal. Tawarkan RPM Bab 1.
+Kirim 3 file (ATP, PROTA, PROSEM). Tabel: bab, pertemuan, JP, rentang tanggal. Tawarkan RPM Bab 1. Sebut: "Kalau lanjut di chat baru, cukup lampirkan file PROSEM."

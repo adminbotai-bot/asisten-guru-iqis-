@@ -1,6 +1,6 @@
 # Modul HE
 
-Output: xlsx HE + json data pertemuan untuk modul berikutnya.
+Output: xlsx HE. Data pertemuan ikut tersimpan di sheet tersembunyi `_data` (kunci `he`) untuk tahap berikutnya dan untuk chat lain.
 Format HE = salinan kaldik sekolah (`template/<sekolah>/he.xlsx`: SDIT 1 hijau, SDIT 02 merah) + satu baris di bawah tiap bulan berisi nomor pertemuan di tanggal hari mapel. Warna tanggal, daftar keterangan, dan tanda tangan kepsek mengikuti kaldik.
 
 ## JP: per pertemuan, bukan per minggu
@@ -16,14 +16,14 @@ Jalankan dengan `--jp-minggu` supaya script mengecek: jumlah JP per pertemuan da
 python3 scripts/hari_efektif.py --sekolah sdit1 --semester ganjil \
   --mapel "IPAS" --kelas "5A" --hari selasa,kamis --jp selasa=2,kamis=3 --jp-minggu 5 \
   --guru "Nama Guru, S.Pd" \
-  --out "HE_IPAS_5A_Ganjil.xlsx" --json "he_IPAS_5A_ganjil.json"
+  --out "HE_IPAS_5A_Ganjil.xlsx"
 ```
 - `--hari`: senin/selasa/rabu/kamis/jumat, pisah koma.
 - `--jp`: JP PER PERTEMUAN, satu angka (`--jp 2`) atau per hari (`--jp selasa=2,kamis=3`).
 - `--jp-minggu`: total JP per minggu dari roster. Bila hanya ini yang ada dan bisa dibagi rata, JP per pertemuan dihitung otomatis.
 - Error `JP_TIDAK_COCOK` / `JP_TIDAK_RATA` / `JP_BELUM_ADA`: tanyakan ke guru, jangan menebak.
 - Di ringkasan tulis: "x pertemuan x y JP = z JP" (atau rincian per hari) supaya guru bisa cek.
-- Selalu pakai `--json`. Kirim json ke guru juga; sarankan dilampirkan lagi bila lanjut di chat baru.
+- Kirim hanya file xlsx ke guru. Tahap berikutnya membaca data langsung dari xlsx ini (`"he": {"ganjil": "HE_….xlsx"}` di spec). `--json` opsional, untuk keperluan internal saja, tidak dikirim ke guru.
 - Dua semester: jalankan dua kali (`ganjil`, `genap`).
 
 ## Serahkan

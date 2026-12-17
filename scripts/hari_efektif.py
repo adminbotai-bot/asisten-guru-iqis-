@@ -418,6 +418,25 @@ def tulis_xlsx_template(tpl, out, sid, sekolah, semester, tp, mapel, kelas, hasi
     wb.save(out)
 
 
+def sisip_data(xlsx, kunci, data):
+    """Simpan data (json) di sheet tersembunyi '_data' agar bisa dibaca lagi di chat lain."""
+    wb = openpyxl.load_workbook(xlsx)
+    ws = wb["_data"] if "_data" in wb.sheetnames else wb.create_sheet("_data")
+    ws.sheet_state = "hidden"
+    teks = json.dumps(data, ensure_ascii=False)
+    baris = 1
+    while ws.cell(baris, 1).value not in (None, kunci):
+        baris += 1
+    potong = [teks[i:i + 30000] for i in range(0, len(teks), 30000)]
+    ws.cell(baris, 1, kunci)
+    for j in range(2, ws.max_column + 2):
+        ws.cell(baris, j).value = None
+    for j, bag in enumerate(potong):
+        ws.cell(baris, 2 + j, bag)
+    wb.active = 0
+    wb.save(xlsx)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--sekolah", default="sdit1", choices=["sdit1", "sdit2"])
@@ -517,7 +536,7 @@ def main():
     ringkas["jp_per_minggu"] = sum(jp_hari[h] for h in hari_mapel)
     ringkas["jp_per_hari"] = {NAMA_HARI[h]: jp_hari[h] for h in sorted(hari_mapel)}
     ringkas["total_jp"] = sum(jp_hari[h.weekday()] for b in hasil for h, _ in b["pertemuan"])
-    if a.json:
+    if True:
         data_he = {
             "sekolah_id": a.sekolah, "semester": a.semester, "tahun_pelajaran": data["tahun_pelajaran"],
             "mapel": a.mapel, "kelas": a.kelas, "guru": a.guru,
@@ -531,9 +550,27 @@ def main():
                            "jp": jp_hari[h.weekday()]}
                           for b in hasil for h, n in b["pertemuan"]],
         }
-        json.dump(data_he, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        ringkas["file_json"] = a.json
-    print(json.dumps(ringkas, ensure_ascii=False, indent=1))
+        if a.json:
+            json.dump(data_he, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            ringkas["file_json"] = a.json
+    sisip_data(a.out, "he", data_he)
+    if os.environ.get("HE_LENGKAP"):
+        print(json.dumps(ringkas, ensure_ascii=False, indent=1))
+        return
+    from collections import OrderedDict
+    alasan = OrderedDict()
+    for t in ringkas["tidak_dihitung"]:
+        tg, ket = t.split(": ", 1)
+        d, bln = tg.split(" ", 1)
+        alasan.setdefault(ket, []).append(f"{d}/{BULAN_PANJANG.index(bln)}")
+    rinci = ", ".join(f"{NAMA_HARI[h]} {jp_hari[h]}" for h in sorted(hari_mapel))
+    baris = [f"FILE {a.out}",
+             f"TOTAL {ringkas['total_pertemuan']} pertemuan = {ringkas['total_jp']} JP ({rinci} JP/pertemuan; {ringkas['jp_per_minggu']} JP/minggu)",
+             "PER BULAN " + " | ".join(f"{b['bulan'].split()[0][:3]} {b['pertemuan']}: {','.join(map(str, b['tanggal'])) or '-'}" for b in ringkas["per_bulan"]),
+             "TIDAK DIHITUNG " + " | ".join(f"{k}: {', '.join(v)}" for k, v in alasan.items())]
+    if catatan:
+        baris.append("CATATAN " + " ".join(catatan))
+    print("\n".join(baris))
 
 
 if __name__ == "__main__":

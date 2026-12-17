@@ -58,6 +58,17 @@ def set_rich(p_el, text):
         p_el.append(r)
 
 
+JUDUL_BAGIAN = {
+    "A": "A. IDENTITAS MODUL", "B": "B. IDENTIFIKASI MURID", "C": "C. MATERI PELAJARAN",
+    "D": "D. DIMENSI PROFIL LULUSAN", "E": "E. DESAIN PEMBELAJARAN",
+    "F": "F. PENGALAMAN BELAJAR (RINCIAN PER PERTEMUAN)", "G": "G. LKM (Lembar Kerja Murid)",
+    "H": "H. ASESMEN", "I": "I. PENGAYAAN DAN REMEDIAL", "J": "J. REFLEKSI DIRI MURID DAN GURU",
+    "K": "K. LAMPIRAN",
+}
+SALAM = "Guru membuka kelas dengan salam, ketua kelas memimpin doa belajar, lalu guru memeriksa kehadiran."
+DOA = "Guru mengajak murid membaca doa kafaratul majelis, lalu menutup pelajaran dengan salam."
+
+
 def paras(tc):
     return [c for c in tc if c.tag == W_P]
 
@@ -228,6 +239,21 @@ class RPM:
         elif ps and kind == "tabel4":
             set_rich(ps[0], "")
 
+    def lebar(self, persen):
+        """Atur lebar kolom (persen) tabel dalam yang terakhir ditambahkan."""
+        inner = self.tbl.findall(W_TR)[-1].find(W_TC).find(W_TBL)
+        grid = inner.find(qn("w:tblGrid"))
+        total = sum(int(float(g.get(qn("w:w")) or 0)) for g in grid) or 9000
+        baru = [total * p // 100 for p in persen]
+        for g, w in zip(grid, baru):
+            g.set(qn("w:w"), str(w))
+        for tr in inner.findall(W_TR):
+            for tc, w in zip(tr.findall(W_TC), baru):
+                tcw = tc.find(qn("w:tcPr") + "/" + qn("w:tcW"))
+                if tcw is not None:
+                    tcw.set(qn("w:w"), str(w))
+                    tcw.set(qn("w:type"), "dxa")
+
     def teks(self, baris):
         tr, tc = self.add_row("teks")
         bold = self.p_proto("teks", lambda p: p.find(".//" + qn("w:b")) is not None and self.teks_p(p))
@@ -278,6 +304,71 @@ class RPM:
         self.cover_dan_judul(isi, sekolah)
         for b in isi["blok"]:
             t = b["tipe"]
+            if t == "bagian" and b["teks"].strip().upper() in JUDUL_BAGIAN:
+                b = dict(b, teks=JUDUL_BAGIAN[b["teks"].strip().upper()])
+            if t == "identitas":
+                kls = isi.get("kelas_angka", isi["kelas"])
+                self.tabel([], [
+                    ["**Nama Penyusun**", ": " + (isi.get("guru") or "........................")],
+                    ["**Satuan Pendidikan**", ": " + sekolah["nama"]],
+                    ["**Tahun Ajaran**", ": " + isi.get("tahun_pelajaran", "2026/2027")],
+                    ["**Mata Pelajaran**", ": " + b.get("mapel_lengkap", isi["mapel_singkat"])],
+                    ["**Jenjang/Kelas/Fase**", f": SD / {kls} / {isi['fase']}"],
+                    ["**Bab/Topik Spesifik**", ": " + b.get("bab", "")],
+                    ["**Alokasi Waktu**", ": " + b.get("alokasi", "")]], kv=True)
+                continue
+            if t == "rubrik":
+                self.judul("subjudul_poin", b["judul"])
+                if b.get("pengantar"):
+                    self.paragraf(b["pengantar"])
+                self.tabel(["No", b.get("kolom", "Indikator Penilaian"), "Skor 4", "Skor 3", "Skor 2", "Skor 1"],
+                           [[str(i + 1)] + list(r) for i, r in enumerate(b["baris"])])
+                maks = 4 * len(b["baris"])
+                self.paragraf(f"**Skor maksimal: {maks}**")
+                self.paragraf(f"Nilai = (Skor Perolehan : {maks}) × 100")
+                continue
+            if t == "kktp":
+                self.judul("subjudul_poin", "Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)")
+                level = [("81–100", "Sangat Baik", "**Pengayaan**"), ("71–80", "Baik", "**Pengayaan**"),
+                         ("50–70", "Cukup", "**Remedial**"), ("0–49", "Perlu Bimbingan", "**Remedial**")]
+                if len(b["kegiatan"]) != 4:
+                    sys.exit("kktp butuh 4 kegiatan (Sangat Baik, Baik, Cukup, Perlu Bimbingan)")
+                self.tabel(["Rentang Nilai", "Kategori", "Tindak Lanjut", "Kegiatan Pembelajaran"],
+                           [list(v) + [k] for v, k in zip(level, b["kegiatan"])])
+                self.lebar([15, 18, 17, 50])
+                continue
+            if t == "rekap_nilai":
+                self.judul("subjudul_poin", "Lembar Rekapitulasi Penilaian Murid")
+                self.tabel(["No", "Nama Murid", "Pengetahuan", "Keterampilan", "Sikap", "Nilai Akhir"],
+                           [[str(i + 1), "", "", "", "", ""] for i in range(int(b.get("murid", 30)))])
+                self.paragraf("Nilai Akhir = (P + K + S) : 3")
+                self.paragraf("P = Nilai Pengetahuan, K = Nilai Keterampilan, S = Nilai Sikap")
+                continue
+            if t == "daftar_nilai":
+                n = int(b.get("pertemuan", 3))
+                self.judul("subjudul_poin", "Daftar Nilai Asesmen Diagnostik (Pertemuan 1)")
+                self.tabel(["No", "Nama Murid", "Kesiapan Belajar (Non-Kognitif)", "Hasil Diagnostik Kognitif", "Kelompok Awal"],
+                           [[str(i + 1), "", "", "", ""] for i in range(int(b.get("murid", 30)))])
+                for k in range(0, n, 3):
+                    kol = [f"P{j + 1}" for j in range(k, min(k + 3, n))]
+                    rentang = f"Pertemuan {k + 1}–{min(k + 3, n)}" if n > 1 else "Pertemuan 1"
+                    self.judul("subjudul_poin", f"Daftar Nilai Asesmen Formatif ({rentang})")
+                    self.tabel(["No", "Nama Murid"] + kol,
+                               [[str(i + 1), ""] + [""] * len(kol) for i in range(int(b.get("murid", 30)))])
+                self.judul("subjudul_poin", f"Daftar Nilai Asesmen Sumatif ({b.get('sumatif', 'Pertemuan ' + str(n))})")
+                self.tabel(["No", "Nama Murid", "Nilai", "Tindak Lanjut"],
+                           [[str(i + 1), "", "", ""] for i in range(int(b.get("murid", 30)))])
+                continue
+            if t == "kegiatan":
+                isi_k = list(b["isi"])
+                j = b["judul"].lower()
+                if j.startswith("kegiatan awal") and not (isi_k and isinstance(isi_k[0], str) and "salam" in isi_k[0].lower()):
+                    isi_k.insert(0, SALAM)
+                if j.startswith("kegiatan penutup") and not (isi_k and isinstance(isi_k[-1], str) and "kafaratul" in isi_k[-1].lower()):
+                    isi_k.append(DOA)
+                b = dict(b, isi=isi_k)
+            if t == "tabel" and b.get("header") and b["header"][:2] == ["P", "Media"] and not b.get("pengantar"):
+                b = dict(b, pengantar="Guru menonton video terlebih dahulu sebelum ditayangkan untuk memastikan isinya sesuai dengan kegiatan.")
             if t in ("bagian_utama", "bagian", "pertemuan", "subjudul", "subjudul_poin"):
                 self.judul(t, b["teks"])
             elif t == "paragraf":

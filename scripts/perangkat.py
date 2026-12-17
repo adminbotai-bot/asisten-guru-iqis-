@@ -507,7 +507,13 @@ def main():
     sekolah = muat_sekolah(spec.get("sekolah", "sdit1"))
     he_data = {}
     for sem, path in (spec.get("he") or {}).items():
-        if path:
+        if path and path.lower().endswith(".xlsx"):
+            wbx = openpyxl.load_workbook(path)
+            if "_data" not in wbx.sheetnames:
+                sys.exit(f"DATA_TIDAK_ADA: {path} tidak berisi data HE. Buat ulang HE dengan skill.")
+            row = next(r for r in wbx["_data"].iter_rows(values_only=True) if r and r[0] == "he")
+            he_data[sem] = json.loads("".join(str(x) for x in row[1:] if x))
+        elif path:
             he_data[sem] = json.load(open(path, encoding="utf-8"))
             spec.setdefault("tahun_pelajaran", he_data[sem]["tahun_pelajaran"])
     pemb = susun(spec, he_data)
@@ -539,7 +545,28 @@ def main():
     pf = os.path.join(a.outdir, f"pembagian_{tag}.json")
     json.dump(simpan, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     ringkas["file_pembagian"] = pf
-    print(json.dumps(ringkas, ensure_ascii=False, indent=1))
+    prosem = [f for f in files if f.endswith(".xlsx")]
+    if prosem:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from hari_efektif import sisip_data
+        sisip_data(prosem[0], "pembagian", simpan)
+        sisip_data(prosem[0], "spec", {k: v for k, v in spec.items() if k != "he"})
+        for sem, d in he_data.items():
+            sisip_data(prosem[0], f"he_{sem}", d)
+    if os.environ.get("HE_LENGKAP"):
+        print(json.dumps(ringkas, ensure_ascii=False, indent=1))
+        return
+    baris = ["FILE " + ", ".join(files), "PEMBAGIAN (internal) " + pf]
+    for sem, v in ringkas["semester"].items():
+        for b in v["bab"]:
+            tg = b["tanggal"]
+            rentang = f"{tg[0][8:]}/{int(tg[0][5:7])}-{tg[-1][8:]}/{int(tg[-1][5:7])}" if tg else "-"
+            baris.append(f"{sem} | {b['judul']} | {b['pertemuan'] if b['pertemuan'] is not None else '…'} pert | {b['jp'] if b['jp'] is not None else '…'} JP | {rentang}")
+        if v["cadangan"]:
+            baris.append(f"{sem} | cadangan/review | {v['cadangan']} pert")
+    if CATATAN:
+        baris.append("CATATAN " + " ".join(CATATAN))
+    print("\n".join(baris))
 
 
 if __name__ == "__main__":
